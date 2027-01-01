@@ -28,3 +28,5 @@
 | イベントデータの形式不正     | 返信なし                                                             | ログなし                                               |
 | リクエスト処理のエラー       | 返信なし                                                             | `Webhook リクエストを処理できませんでした`             |
 | 起動時の設定・初期化エラー   | 返信なし                                                             | ログなし                                               |
+
+OpenAI の利用枠不足には `insufficient_quota` と `credit_balance_exhausted` が該当します。一時的な制限を示す `rate_limit_exceeded` は「その他の OpenAI エラー」として扱います。
