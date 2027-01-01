@@ -16,7 +16,7 @@ export const getGenerationErrorMessage = (error: unknown): string | undefined =>
   if (error.code === 'moderation_blocked') {
     return 'あかんプロンプトみたいや。他ので試してくれや。';
   }
-  if (error.code === 'insufficient_quota') {
+  if (error.code === 'insufficient_quota' || error.code === 'credit_balance_exhausted') {
     return '金なくなったわ。恵んでくれや。';
   }
   return undefined;

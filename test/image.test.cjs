@@ -432,7 +432,7 @@ test('LINEのgroupIdをチャット履歴のキーとして渡す', async () => 
   assert.deepEqual(reply, { type: 'text', text: 'こんにちは' });
 });
 
-for (const failure of ['timeout', 'insufficient_quota']) {
+for (const failure of ['timeout', 'insufficient_quota', 'credit_balance_exhausted']) {
   test(`クライアントで正規化した失敗を再試行せずLINEに返す: ${failure}`, async () => {
     const { APIConnectionTimeoutError, RateLimitError } = require('openai');
     let attempts = 0;
@@ -460,3 +460,25 @@ for (const failure of ['timeout', 'insufficient_quota']) {
     });
   });
 }
+
+test('画伯の指示準備でcredit_balance_exhaustedが発生したら残高不足を返信する', async () => {
+  const { RateLimitError } = require('openai');
+  const { generateArt } = imageModule(
+    () => assert.fail('生成してはいけない'),
+    () => assert.fail('保存してはいけない'),
+    async () => {
+      throw new RateLimitError(
+        429,
+        { code: 'credit_balance_exhausted' },
+        'API error',
+        new Headers(),
+      );
+    },
+  );
+  let reply;
+  const { textEventHandler } = lineModule(generateArt, async (_, message) => {
+    reply = message;
+  });
+  await textEventHandler(event('BOT画伯 猫'));
+  assert.deepEqual(reply, { type: 'text', text: '金なくなったわ。恵んでくれや。' });
+});

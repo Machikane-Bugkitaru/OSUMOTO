@@ -72,7 +72,13 @@ test('APIの詳細エラーはLINE向けの案内に変換し、失敗した会�
   assert.equal(await ask('a', '次の発言'), '成功');
 });
 
-for (const code of ['insufficient_quota', 'rate_limit_exceeded', 'moderation_blocked', 'timeout']) {
+for (const code of [
+  'insufficient_quota',
+  'credit_balance_exhausted',
+  'rate_limit_exceeded',
+  'moderation_blocked',
+  'timeout',
+]) {
   test(`テキスト生成もエラー種別に応じた返信を返す: ${code}`, async () => {
     const { RateLimitError, BadRequestError, APIConnectionTimeoutError } = require('openai');
     const { ask } = loadChatModule({
@@ -91,6 +97,7 @@ for (const code of ['insufficient_quota', 'rate_limit_exceeded', 'moderation_blo
       },
     });
     const expected = {
+      credit_balance_exhausted: '金なくなったわ。恵んでくれや。',
       insufficient_quota: '金なくなったわ。恵んでくれや。',
       rate_limit_exceeded: 'なんか失敗したわ。もっかいたのむで。',
       moderation_blocked: 'あかんプロンプトみたいや。他ので試してくれや。',
